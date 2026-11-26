@@ -1,6 +1,6 @@
 # Gerador de Stories · Arileide Cosméticos
 
-App web para criar os stories de produto da **Arileide Cosméticos** sem precisar abrir o Canva. A pessoa escolhe a foto, diz o que é o produto, o tamanho e o valor, e baixa a arte pronta no padrão da loja (1080 × 1920).
+App web para criar os stories de produto da loja **Arileide Cosméticos**. A pessoa escolhe a foto, diz o que é o produto, o tamanho e o valor, e baixa a arte pronta no padrão da loja (1080 × 1920).
 
 ![Os dois formatos do template: vertical e quadrado](design/preview.jpg)
 
