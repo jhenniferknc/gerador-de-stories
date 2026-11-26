@@ -75,10 +75,21 @@
 
   <div class="barra">
     <p class="aviso" id="aviso" aria-live="polite"></p>
+    <p class="dica-ios" id="dicaIos" hidden>No menu que abrir, toque em <strong>Salvar imagem</strong></p>
     <button type="button" class="btn-baixar" id="baixar" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
       Baixar imagem
     </button>
   </div>
+
+  <dialog class="salvo" id="dialogoSalvo" aria-labelledby="salvoTitulo">
+    <div class="salvo-icone" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </div>
+    <h2 id="salvoTitulo">Imagem salva!</h2>
+    <p id="salvoTexto"></p>
+    <button type="button" class="btn-baixar" id="gerarOutro">Gerar outro</button>
+    <button type="button" class="btn-secundario" id="fecharSalvo">Voltar para este</button>
+  </dialog>
 </body>
 </html>

@@ -14,7 +14,10 @@ App web para criar os stories de produto da loja **Arileide Cosméticos**. A pes
 4. **O que é:** toque numa das opções (Blusa, Vestido, Sandália…) ou em *Outro…* para digitar.
 5. **Tamanho:** toque em PP, P, M, G, GG ou Único, ou digite (36, P/M…).
 6. **Valor:** digite só os números, como na maquininha: `8990` vira **R$ 89,90**.
-7. **Baixar imagem:** no celular abre o menu de compartilhar (*Salvar imagem*, Instagram, WhatsApp…). No computador, o arquivo é baixado.
+7. **Baixar imagem:**
+   - **Android e computador:** a imagem é baixada direto. No Android ela aparece na galeria, na pasta *Downloads*.
+   - **iPhone:** abre o menu de compartilhar; toque em *Salvar imagem* para ela ir para o app Fotos. O iOS não permite que um site salve no Fotos de outro jeito.
+8. **Gerar outro:** depois de salvar, toque em *Gerar outro* para limpar tudo e começar o próximo story.
 
 > **Dica:** no celular, abra o link e use *Adicionar à tela inicial* para ter o gerador como um aplicativo.
 

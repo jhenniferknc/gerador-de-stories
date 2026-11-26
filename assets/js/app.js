@@ -26,6 +26,16 @@ const estado = {
 
 const fundos = {};
 
+/**
+ * No iPhone/iPad, um site só consegue colocar a imagem no app Fotos pelo menu
+ * de compartilhar ("Salvar imagem"); um download comum iria para o app Arquivos.
+ * No Android e no computador o download é direto (no Android a imagem vai
+ * para a pasta Downloads, que aparece na galeria).
+ */
+const EH_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const EH_CELULAR = matchMedia('(pointer: coarse)').matches;
+
 // ---------------------------------------------------------------------------
 // Elementos
 // ---------------------------------------------------------------------------
@@ -47,7 +57,12 @@ const el = {
   tamanho: $('tamanho'),
   valor: $('valor'),
   aviso: $('aviso'),
+  dicaIos: $('dicaIos'),
   baixar: $('baixar'),
+  dialogoSalvo: $('dialogoSalvo'),
+  salvoTexto: $('salvoTexto'),
+  gerarOutro: $('gerarOutro'),
+  fecharSalvo: $('fecharSalvo'),
 };
 const ctx = el.canvas.getContext('2d');
 
@@ -282,6 +297,7 @@ function atualizarBotaoBaixar() {
   const faltando = camposFaltando();
   const comecou = estado.foto || estado.descricao || estado.tamanho || estado.centavos;
   el.baixar.disabled = faltando.length > 0;
+  el.dicaIos.hidden = !EH_IOS || faltando.length > 0;
   mostrarAviso(faltando.length && comecou ? `Falta: ${faltando.join(', ')}` : '');
 }
 
@@ -306,29 +322,77 @@ function baixarArquivo(blob, nome) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
+/**
+ * Salva a imagem. No iPhone usa o menu de compartilhar (veja EH_IOS);
+ * nos outros aparelhos baixa direto. Retorna false se a pessoa fechou o menu sem salvar.
+ */
+async function salvarImagem(blob, nome) {
+  if (EH_IOS) {
+    const arquivo = new File([blob], nome, { type: 'image/jpeg' });
+    if (navigator.canShare?.({ files: [arquivo] })) {
+      try {
+        await navigator.share({ files: [arquivo] });
+        return true;
+      } catch (erro) {
+        if (erro.name === 'AbortError') return false; // fechou o menu
+      }
+    }
+  }
+  baixarArquivo(blob, nome);
+  return true;
+}
+
+function mensagemDeSalvo() {
+  if (EH_IOS) return 'Se você tocou em “Salvar imagem”, ela já está no app Fotos.';
+  if (EH_CELULAR) return 'A imagem está na galeria do celular, na pasta Downloads.';
+  return 'A imagem foi baixada para o computador.';
+}
+
 el.baixar.addEventListener('click', async () => {
   el.baixar.disabled = true;
   try {
     desenhar();
     const blob = await new Promise((resolve) => el.canvas.toBlob(resolve, 'image/jpeg', 0.95));
-    const nome = nomeDoArquivo();
-    const arquivo = new File([blob], nome, { type: 'image/jpeg' });
-
-    // No celular abre o menu de compartilhar (Salvar imagem, Instagram, WhatsApp…)
-    const ehCelular = matchMedia('(pointer: coarse)').matches;
-    if (ehCelular && navigator.canShare?.({ files: [arquivo] })) {
-      try {
-        await navigator.share({ files: [arquivo] });
-        return;
-      } catch (erro) {
-        if (erro.name === 'AbortError') return; // a pessoa fechou o menu
-      }
+    if (await salvarImagem(blob, nomeDoArquivo())) {
+      el.salvoTexto.textContent = mensagemDeSalvo();
+      el.dialogoSalvo.showModal();
     }
-    baixarArquivo(blob, nome);
   } finally {
     atualizarBotaoBaixar();
   }
 });
+
+// ---------------------------------------------------------------------------
+// Gerar outro: volta tudo ao início
+// ---------------------------------------------------------------------------
+
+function novoStory() {
+  if (estado.urlFoto) URL.revokeObjectURL(estado.urlFoto);
+  Object.assign(estado, { foto: null, urlFoto: null, descricao: '', tamanho: '', centavos: 0 });
+  redefinirEnquadramento();
+
+  el.btnFoto.classList.remove('tem-foto');
+  el.btnFotoTexto.textContent = 'Escolher foto';
+  el.caixaZoom.hidden = true;
+  el.dica.textContent = 'A prévia aparece aqui enquanto você preenche.';
+  el.canvas.classList.remove('arrastavel');
+
+  el.descricaoOutro.value = '';
+  el.descricaoOutro.hidden = true;
+  el.tamanho.value = '';
+  el.valor.value = '';
+  marcarChip(el.chipsDescricao, '');
+  marcarChip(el.chipsTamanho, '');
+
+  escolherFormato('vertical'); // também redesenha a prévia
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+el.gerarOutro.addEventListener('click', () => {
+  el.dialogoSalvo.close();
+  novoStory();
+});
+el.fecharSalvo.addEventListener('click', () => el.dialogoSalvo.close());
 
 // ---------------------------------------------------------------------------
 // Início
