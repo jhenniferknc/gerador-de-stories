@@ -50,7 +50,7 @@ O canvas desenha quatro camadas, nesta ordem:
 
 | Elemento | Fonte | Cor |
 |---|---|---|
-| @ARILEIDECOSMETICOS | Montserrat (faz parte do fundo) | `#b99a56` |
+| @arileidecosmeticos | Montserrat (faz parte do fundo) | `#b99a56` |
 | Descrição | Poppins Bold | `#af8124` |
 | Tamanho e valor | Poppins Bold | `#ffffff` |
 
