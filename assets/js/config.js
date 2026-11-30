@@ -123,7 +123,7 @@ export const TIPOS = [
   },
   {
     id: 'casa',
-    nome: 'Canecas e utilidades',
+    nome: 'Utilidades de casa',
     produtos: ['Caneca', 'Xícara', 'Copo', 'Pote', 'Garrafa', 'Tapete', 'Pano de prato'],
     detalhe: {
       titulo: 'Material ou medida',
