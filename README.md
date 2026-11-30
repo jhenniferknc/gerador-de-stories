@@ -1,6 +1,6 @@
 # Gerador de Stories · Arileide Cosméticos
 
-App web para criar os stories de produto da loja **Arileide Cosméticos**. A pessoa escolhe a foto, diz o que é o produto, o tamanho e o valor, e baixa a arte pronta no padrão da loja (1080 × 1920).
+App web para criar os stories de produto da loja **Arileide Cosméticos**. A pessoa escolhe a foto, o tipo de produto, diz o que é, os detalhes (tamanho, volume, itens do kit…) e o valor, e baixa a arte pronta no padrão da loja (1080 × 1920).
 
 ![Os dois formatos do template: vertical e quadrado](design/preview.jpg)
 
@@ -11,17 +11,25 @@ App web para criar os stories de produto da loja **Arileide Cosméticos**. A pes
 1. **Foto do produto:** toque em *Escolher foto* e pegue uma foto da galeria ou tire na hora.
 2. **Formato:** *Vertical* ou *Quadrado*. O app já sugere um pelo formato da foto.
 3. **Ajuste:** arraste a foto na prévia para posicionar. Use a pinça com dois dedos ou a barra de zoom para aproximar.
-4. **O que é:** toque numa das opções (Blusa, Vestido, Sandália…) ou em *Outro…* para digitar.
-5. **Tamanho:** toque em PP, P, M, G, GG ou Único, ou digite (36, P/M…).
-6. **Valor:** digite só os números, como na maquininha: `8990` vira **R$ 89,90**.
-7. **Baixar imagem:**
+4. **Tipo de produto:** *Roupas e calçados*, *Cosméticos*, *Cama, mesa e banho*, *Canecas e utilidades* ou *Kit presenteável*. O app lembra o último tipo usado.
+5. **O que é:** toque numa das opções do tipo escolhido ou em *Outro…* para digitar.
+6. **Detalhe:** muda conforme o tipo:
+   - **Roupas e calçados:** tamanho (PP a GG, Único, ou digite 36, P/M…). Obrigatório.
+   - **Cosméticos:** volume, peso ou cor (100 ml, 250 g, tom nude…). Opcional.
+   - **Cama, mesa e banho:** tamanho (Solteiro, Casal, Queen, King, 6 lugares…). Opcional.
+   - **Canecas e utilidades:** material ou medida (Louça, 350 ml…). Opcional.
+   - **Kit presenteável:** o que vem no kit, um item por linha (até 4). Opcional.
+
+   Quando o detalhe fica em branco, a etiqueta dourada mostra só o valor.
+7. **Valor:** digite só os números, como na maquininha: `8990` vira **R$ 89,90**.
+8. **Baixar imagem:**
    - **Android e computador:** a imagem é baixada direto. No Android ela aparece na galeria, na pasta *Downloads*.
    - **iPhone:** abre o menu de compartilhar; toque em *Salvar imagem* para ela ir para o app Fotos. O iOS não permite que um site salve no Fotos de outro jeito.
-8. **Gerar outro:** depois de salvar, toque em *Gerar outro* para limpar tudo e começar o próximo story.
+9. **Gerar outro:** depois de salvar, toque em *Gerar outro* para limpar tudo e começar o próximo story (o tipo de produto continua o mesmo).
 
 > **Dica:** no celular, abra o link e use *Adicionar à tela inicial* para ter o gerador como um aplicativo.
 
-O design é fixo: só a foto e os textos mudam. Textos longos diminuem sozinhos para caber na etiqueta.
+O design é fixo: só a foto e os textos mudam. A etiqueta dourada cresce para cima conforme o número de linhas; textos longos alargam a etiqueta e, se ainda não couberem, a letra diminui.
 
 ## Estrutura
 
@@ -31,7 +39,7 @@ O design é fixo: só a foto e os textos mudam. Textos longos diminuem sozinhos 
 ├── assets/
 │   ├── css/style.css          Visual do app
 │   ├── js/
-│   │   ├── config.js          Medidas do template, cores, opções de produto e tamanho
+│   │   ├── config.js          Medidas do template, cores e tipos de produto (listas de botões)
 │   │   ├── render.js          Desenho da arte no canvas (independente da página)
 │   │   └── app.js             Interação: foto, botões, campos, baixar
 │   └── img/
@@ -49,13 +57,13 @@ O canvas desenha quatro camadas, nesta ordem:
 1. **Fundo** (`assets/img/templates/*.jpg`): a arte do Canva com o texto `@ARILEIDECOSMETICOS` e a moldura.
 2. **Foto** do produto, recortada com cantos arredondados na área da moldura.
 3. **Etiquetas** (clara e dourada), redesenhadas por cima da foto, como no template original.
-4. **Textos** em Poppins Bold: descrição em `#af8124`, tamanho e valor em branco.
+4. **Textos** em Poppins Bold: descrição em `#af8124`, detalhe e valor em branco.
 
 | Elemento | Fonte | Cor |
 |---|---|---|
 | @arileidecosmeticos | Montserrat (faz parte do fundo) | `#b99a56` |
 | Descrição | Poppins Bold | `#af8124` |
-| Tamanho e valor | Poppins Bold | `#ffffff` |
+| Detalhe e valor | Poppins Bold | `#ffffff` |
 
 ## Rodar no computador
 
@@ -78,9 +86,15 @@ Cada `git push` na `main` atualiza o site automaticamente. O arquivo `.nojekyll`
 
 ## Manutenção
 
-### Adicionar produtos ou tamanhos
+### Adicionar produtos, tamanhos ou tipos
 
-Edite as listas `DESCRICOES` e `TAMANHOS` em [`assets/js/config.js`](assets/js/config.js).
+Tudo fica na lista `TIPOS` em [`assets/js/config.js`](assets/js/config.js). Cada tipo tem:
+
+- `produtos`: os botões de "O que o produto é?";
+- `detalhe`: os botões e o texto da linha de cima da etiqueta. `rotulo` aparece antes do valor digitado (`'Tamanho'` → "TAMANHO: M"; vazio → só "100 ML"), e `obrigatorio` diz se dá para baixar sem preencher;
+- ou `itensDoKit`, no lugar do detalhe, para listar o que vem no kit.
+
+Para criar um tipo novo, copie um dos existentes e mude o `id`, o `nome` e as listas.
 
 ### Mudar o design do template
 
