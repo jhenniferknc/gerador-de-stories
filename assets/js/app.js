@@ -1,12 +1,13 @@
 /**
- * Interação da página: escolher foto e formato, preencher os campos,
- * ajustar a foto na prévia e baixar a imagem.
+ * Interação da página: escolher foto, formato e tipo de produto,
+ * preencher os campos, ajustar a foto na prévia e baixar a imagem.
  */
 
-import { LARGURA, TEMPLATES, DESCRICOES, TAMANHOS, ZOOM_MAXIMO, FONTE, PESO_FONTE } from './config.js';
-import { carregarImagem, enquadrar, formatarPreco, desenharStory } from './render.js';
+import { LARGURA, TEMPLATES, TIPOS, ZOOM_MAXIMO, FONTE, PESO_FONTE } from './config.js';
+import { carregarImagem, areaDaFoto, enquadrar, formatarPreco, desenharStory } from './render.js';
 
 const OUTRO = 'Outro…';
+const CHAVE_TIPO = 'ultimoTipo'; // lembra o último tipo usado neste aparelho
 
 // ---------------------------------------------------------------------------
 // Estado
@@ -19,8 +20,10 @@ const estado = {
   zoom: 1,
   dx: 0,               // deslocamento da foto em px do canvas, a partir do centro
   dy: 0,
+  tipo: TIPOS[0],
   descricao: '',
-  tamanho: '',
+  detalhe: '',         // tamanho, volume, material… (a linha de cima da etiqueta)
+  itensKit: [],        // só no tipo kit: uma linha por item
   centavos: 0,
 };
 
@@ -51,10 +54,17 @@ const el = {
   caixaZoom: $('caixaZoom'),
   zoom: $('zoom'),
   centralizar: $('centralizar'),
+  tipos: $('tipos'),
   chipsDescricao: $('chipsDescricao'),
   descricaoOutro: $('descricaoOutro'),
-  chipsTamanho: $('chipsTamanho'),
-  tamanho: $('tamanho'),
+  passoDetalhe: $('passoDetalhe'),
+  tituloDetalhe: $('tituloDetalhe'),
+  detalheOpcional: $('detalheOpcional'),
+  chipsDetalhe: $('chipsDetalhe'),
+  detalhe: $('detalhe'),
+  passoKit: $('passoKit'),
+  itensKit: $('itensKit'),
+  dicaKit: $('dicaKit'),
   valor: $('valor'),
   aviso: $('aviso'),
   dicaIos: $('dicaIos'),
@@ -87,12 +97,25 @@ function desenhar() {
     formato: estado.formato,
     fundo,
     foto,
+    areaFoto: areaDaFoto(estado.formato),
     descricao: estado.descricao || 'Descrição',
-    tamanho: estado.tamanho || 'X',
-    preco: estado.centavos ? formatarPreco(estado.centavos) : 'XX,XX',
+    itens: estado.tipo.itensDoKit ? estado.itensKit : [],
+    linhas: linhasDaEtiqueta(),
   });
 
   atualizarBotaoBaixar();
+}
+
+/** Linhas principais da etiqueta dourada: o detalhe (se houver) e o valor. */
+function linhasDaEtiqueta() {
+  const { detalhe } = estado.tipo;
+  const linhas = [];
+  if (detalhe && (estado.detalhe || detalhe.obrigatorio)) {
+    const texto = estado.detalhe || 'X';
+    linhas.push(detalhe.rotulo ? `${detalhe.rotulo}: ${texto}` : texto);
+  }
+  linhas.push(`Valor: R$ ${estado.centavos ? formatarPreco(estado.centavos) : 'XX,XX'}`);
+  return linhas;
 }
 
 // Junta vários redesenhos seguidos (ex.: arrastar a foto) em um por quadro
@@ -214,7 +237,7 @@ el.canvas.addEventListener('pointerup', soltarToque);
 el.canvas.addEventListener('pointercancel', soltarToque);
 
 // ---------------------------------------------------------------------------
-// Botões de opção (descrição e tamanho)
+// Botões de opção (produto e detalhe)
 // ---------------------------------------------------------------------------
 
 function criarChips(container, opcoes, aoEscolher) {
@@ -237,33 +260,106 @@ function marcarChip(container, escolhido) {
 }
 
 // Descrição
-criarChips(el.chipsDescricao, [...DESCRICOES, OUTRO], (opcao) => {
-  const outro = opcao === OUTRO;
-  el.descricaoOutro.hidden = !outro;
-  marcarChip(el.chipsDescricao, opcao);
-  estado.descricao = outro ? el.descricaoOutro.value.trim() : opcao;
-  if (outro) el.descricaoOutro.focus();
-  desenhar();
-});
-
 el.descricaoOutro.addEventListener('input', () => {
   estado.descricao = el.descricaoOutro.value.trim();
   desenhar();
 });
 
-// Tamanho
-criarChips(el.chipsTamanho, TAMANHOS, (opcao) => {
-  estado.tamanho = opcao;
-  el.tamanho.value = opcao;
-  marcarChip(el.chipsTamanho, opcao);
+// Detalhe (tamanho, volume, material…)
+el.detalhe.addEventListener('input', () => {
+  estado.detalhe = el.detalhe.value.trim();
+  marcarChip(el.chipsDetalhe, estado.detalhe);
   desenhar();
 });
 
-el.tamanho.addEventListener('input', () => {
-  estado.tamanho = el.tamanho.value.trim();
-  marcarChip(el.chipsTamanho, estado.tamanho);
+// Itens do kit: um por linha, no máximo `maximo` linhas
+el.itensKit.addEventListener('input', () => {
+  const { maximo, maxCaracteres } = estado.tipo.itensDoKit;
+  let linhas = el.itensKit.value.split('\n');
+  if (linhas.length > maximo || linhas.some((l) => l.length > maxCaracteres)) {
+    linhas = linhas.slice(0, maximo).map((l) => l.slice(0, maxCaracteres));
+    el.itensKit.value = linhas.join('\n');
+  }
+  estado.itensKit = linhas.map((l) => l.trim()).filter(Boolean);
   desenhar();
 });
+
+// ---------------------------------------------------------------------------
+// Tipo de produto: troca os botões de produto e o campo de detalhe
+// ---------------------------------------------------------------------------
+
+function limparCampos() {
+  estado.descricao = '';
+  estado.detalhe = '';
+  estado.itensKit = [];
+  el.descricaoOutro.value = '';
+  el.descricaoOutro.hidden = true;
+  el.detalhe.value = '';
+  el.itensKit.value = '';
+}
+
+function escolherTipo(tipo) {
+  estado.tipo = tipo;
+  try { localStorage.setItem(CHAVE_TIPO, tipo.id); } catch { /* sem armazenamento: tudo bem */ }
+  for (const b of el.tipos.children) b.setAttribute('aria-pressed', String(b.dataset.tipo === tipo.id));
+
+  limparCampos();
+
+  // Produtos
+  el.chipsDescricao.replaceChildren();
+  criarChips(el.chipsDescricao, [...tipo.produtos, OUTRO], (opcao) => {
+    const outro = opcao === OUTRO;
+    el.descricaoOutro.hidden = !outro;
+    marcarChip(el.chipsDescricao, opcao);
+    estado.descricao = outro ? el.descricaoOutro.value.trim() : opcao;
+    if (outro) el.descricaoOutro.focus();
+    desenhar();
+  });
+
+  // Detalhe ou itens do kit
+  el.passoDetalhe.hidden = !tipo.detalhe;
+  el.passoKit.hidden = !tipo.itensDoKit;
+  el.chipsDetalhe.replaceChildren();
+  if (tipo.detalhe) {
+    el.tituloDetalhe.textContent = tipo.detalhe.titulo;
+    el.detalheOpcional.hidden = tipo.detalhe.obrigatorio;
+    el.detalhe.placeholder = tipo.detalhe.exemplo;
+    criarChips(el.chipsDetalhe, tipo.detalhe.opcoes, (opcao) => {
+      // Tocar de novo no botão marcado desmarca (o detalhe pode ser opcional)
+      estado.detalhe = estado.detalhe === opcao && !tipo.detalhe.obrigatorio ? '' : opcao;
+      el.detalhe.value = estado.detalhe;
+      marcarChip(el.chipsDetalhe, estado.detalhe);
+      desenhar();
+    });
+  }
+  if (tipo.itensDoKit) {
+    el.itensKit.placeholder = 'Um item por linha, por exemplo:\nPerfume 100 ml\nHidratante 200 ml\nSabonete líquido';
+    el.dicaKit.textContent = `Até ${tipo.itensDoKit.maximo} itens. Cada linha vira uma linha na etiqueta.`;
+  }
+
+  desenhar();
+}
+
+for (const tipo of TIPOS) {
+  const botao = document.createElement('button');
+  botao.type = 'button';
+  botao.className = 'tipo';
+  botao.dataset.tipo = tipo.id;
+  botao.textContent = tipo.nome;
+  botao.addEventListener('click', () => escolherTipo(tipo));
+  el.tipos.append(botao);
+}
+
+function tipoSalvo() {
+  try {
+    const id = localStorage.getItem(CHAVE_TIPO);
+    return TIPOS.find((t) => t.id === id) || TIPOS[0];
+  } catch {
+    return TIPOS[0];
+  }
+}
+
+escolherTipo(tipoSalvo());
 
 // ---------------------------------------------------------------------------
 // Valor: digita como na maquininha (8990 → R$ 89,90)
@@ -284,7 +380,7 @@ function camposFaltando() {
   const faltando = [];
   if (!estado.foto) faltando.push('a foto');
   if (!estado.descricao) faltando.push('o que é');
-  if (!estado.tamanho) faltando.push('o tamanho');
+  if (estado.tipo.detalhe?.obrigatorio && !estado.detalhe) faltando.push(estado.tipo.detalhe.titulo.toLocaleLowerCase('pt-BR'));
   if (!estado.centavos) faltando.push('o valor');
   return faltando;
 }
@@ -295,7 +391,7 @@ function mostrarAviso(texto) {
 
 function atualizarBotaoBaixar() {
   const faltando = camposFaltando();
-  const comecou = estado.foto || estado.descricao || estado.tamanho || estado.centavos;
+  const comecou = estado.foto || estado.descricao || estado.detalhe || estado.itensKit.length || estado.centavos;
   el.baixar.disabled = faltando.length > 0;
   el.dicaIos.hidden = !EH_IOS || faltando.length > 0;
   mostrarAviso(faltando.length && comecou ? `Falta: ${faltando.join(', ')}` : '');
@@ -368,7 +464,7 @@ el.baixar.addEventListener('click', async () => {
 
 function novoStory() {
   if (estado.urlFoto) URL.revokeObjectURL(estado.urlFoto);
-  Object.assign(estado, { foto: null, urlFoto: null, descricao: '', tamanho: '', centavos: 0 });
+  Object.assign(estado, { foto: null, urlFoto: null, centavos: 0 });
   redefinirEnquadramento();
 
   el.btnFoto.classList.remove('tem-foto');
@@ -377,13 +473,10 @@ function novoStory() {
   el.dica.textContent = 'A prévia aparece aqui enquanto você preenche.';
   el.canvas.classList.remove('arrastavel');
 
-  el.descricaoOutro.value = '';
-  el.descricaoOutro.hidden = true;
-  el.tamanho.value = '';
   el.valor.value = '';
-  marcarChip(el.chipsDescricao, '');
-  marcarChip(el.chipsTamanho, '');
 
+  // Mantém o tipo de produto (costuma ser vários seguidos do mesmo tipo)
+  escolherTipo(estado.tipo);
   escolherFormato('vertical'); // também redesenha a prévia
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

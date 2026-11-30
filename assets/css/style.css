@@ -158,3 +158,16 @@ canvas#previa.arrastavel { cursor: grab; }
   border: none; border-radius: 14px; background: none;
   color: var(--texto-suave); font: 500 16px 'Poppins', sans-serif; cursor: pointer;
 }
+
+.tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tipo {
+  padding: 12px 10px; min-height: 54px;
+  border: 2px solid var(--creme-2); border-radius: 14px;
+  background: var(--branco); color: var(--texto);
+  font: 600 15px 'Poppins', sans-serif; line-height: 1.25; cursor: pointer;
+}
+.tipo:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.tipo[aria-pressed="true"] { border-color: var(--ouro); background: var(--ouro); color: #fff; }
+.opcional { font-weight: 500; font-size: 14px; color: var(--texto-suave); }
+textarea.campo.kit { margin-top: 0; resize: none; line-height: 1.45; font-size: 17px; }
+.dica-campo { margin: 6px 2px 0; font-size: 13px; color: var(--texto-suave); }

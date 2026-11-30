@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Gerador de stories da Arileide Cosméticos: escolha a foto, o produto, o tamanho e o valor e baixe a arte pronta.">
+  <meta name="description" content="Gerador de stories da Arileide Cosméticos: escolha a foto, o produto, os detalhes e o valor e baixe a arte pronta.">
   <meta name="theme-color" content="#b99a56">
   <title>Stories Arileide</title>
 
@@ -56,19 +56,30 @@
     </section>
 
     <section class="passo">
-      <h2><span class="num">3</span> O que o produto é?</h2>
+      <h2><span class="num">3</span> Tipo de produto</h2>
+      <div class="tipos" id="tipos"></div>
+    </section>
+
+    <section class="passo">
+      <h2><span class="num">4</span> O que o produto é?</h2>
       <div class="chips" id="chipsDescricao"></div>
-      <input class="campo" id="descricaoOutro" placeholder="Digite o nome do produto" maxlength="24" autocomplete="off" hidden>
+      <input class="campo" id="descricaoOutro" placeholder="Digite o nome do produto" maxlength="30" autocomplete="off" hidden>
+    </section>
+
+    <section class="passo" id="passoDetalhe">
+      <h2><span class="num">5</span> <span id="tituloDetalhe">Tamanho</span> <span class="opcional" id="detalheOpcional" hidden>(opcional)</span></h2>
+      <div class="chips" id="chipsDetalhe"></div>
+      <input class="campo" id="detalhe" maxlength="24" autocomplete="off">
+    </section>
+
+    <section class="passo" id="passoKit" hidden>
+      <h2><span class="num">5</span> O que vem no kit <span class="opcional">(opcional)</span></h2>
+      <textarea class="campo kit" id="itensKit" rows="4" autocomplete="off"></textarea>
+      <p class="dica-campo" id="dicaKit"></p>
     </section>
 
     <section class="passo">
-      <h2><span class="num">4</span> Tamanho</h2>
-      <div class="chips" id="chipsTamanho"></div>
-      <input class="campo" id="tamanho" placeholder="Ou digite (ex.: 36, P/M)" maxlength="16" autocomplete="off">
-    </section>
-
-    <section class="passo">
-      <h2><span class="num">5</span> Valor</h2>
+      <h2><span class="num">6</span> Valor</h2>
       <input class="campo valor" id="valor" inputmode="numeric" placeholder="R$ 0,00" autocomplete="off">
     </section>
   </main>
